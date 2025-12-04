@@ -1,10 +1,14 @@
 import React from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 import { List, Avatar, Card, Title, useTheme } from 'react-native-paper';
-import { petsData } from '../data/petsData';
+import { usePets } from '../context/PetContext'; // Импортируем хук
 
 const PetsListScreen = ({ navigation }) => {
   const theme = useTheme();
+  const { pets } = usePets(); // Заменяем локальный useState
+
+  // Функция добавления нового питомца (теперь не нужна здесь - будет в контексте)
+  // const addPet = (newPet) => { ... };
 
   const renderPetItem = ({ item }) => (
     <Card 
@@ -39,7 +43,7 @@ const PetsListScreen = ({ navigation }) => {
 
   return (
     <FlatList
-      data={petsData}
+      data={pets} // Используем pets из контекста
       renderItem={renderPetItem}
       keyExtractor={item => item.id.toString()}
       contentContainerStyle={styles.container}
