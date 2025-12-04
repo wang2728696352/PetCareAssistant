@@ -1,11 +1,23 @@
 import React from 'react';
-import { FlatList, StyleSheet } from 'react-native';
-import { List, Avatar, Card, Title, useTheme } from 'react-native-paper';
+import { FlatList, StyleSheet, Alert } from 'react-native'; // Добавляем Alert
+import { List, Avatar, Card, Title, useTheme, IconButton } from 'react-native-paper'; // Добавляем IconButton
 import { usePets } from '../context/PetContext'; // Импортируем хук
 
 const PetsListScreen = ({ navigation }) => {
   const theme = useTheme();
-  const { pets } = usePets(); // Заменяем локальный useState
+  const { pets, deletePet } = usePets(); // Добавляем deletePet из контекста
+
+  // Функция для подтверждения удаления
+  const confirmDelete = (petId, petName) => {
+    Alert.alert(
+      'Удаление питомца',
+      `Вы уверены, что хотите удалить ${petName}?`,
+      [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Удалить', style: 'destructive', onPress: () => deletePet(petId) }
+      ]
+    );
+  };
 
   // Функция добавления нового питомца (теперь не нужна здесь - будет в контексте)
   // const addPet = (newPet) => { ... };
@@ -25,6 +37,14 @@ const PetsListScreen = ({ navigation }) => {
         <Title style={[styles.title, { color: theme.colors.onSurface }]}>
           {item.name}
         </Title>
+        {/* Добавляем иконку удаления */}
+        <IconButton
+          icon="delete"
+          size={24}
+          iconColor={theme.colors.error}
+          style={styles.deleteButton}
+          onPress={() => confirmDelete(item.id, item.name)} // Вызываем функцию подтверждения
+        />
         <List.Item
           title="Порода"
           description={item.breed}
@@ -75,6 +95,12 @@ const styles = StyleSheet.create({
   listItem: {
     paddingHorizontal: 0,
     minHeight: 40,
+  },
+  // Стиль для кнопки удаления
+  deleteButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
   },
 });
 

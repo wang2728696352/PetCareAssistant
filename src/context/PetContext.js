@@ -8,8 +8,13 @@ const PetContext = createContext();
 export const PetProvider = ({ children }) => {
   const [pets, setPets] = useState(petsData);
 
+  // Функция для удаления питомца по ID
+  const deletePet = (id) => {
+    setPets(prevPets => prevPets.filter(pet => pet.id !== id));
+  };
+
   return (
-    <PetContext.Provider value={{ pets, setPets }}>
+    <PetContext.Provider value={{ pets, setPets, deletePet }}>
       {children}
     </PetContext.Provider>
   );
