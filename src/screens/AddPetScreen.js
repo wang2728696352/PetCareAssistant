@@ -69,6 +69,7 @@ const AddPetScreen = ({ navigation }) => {
       breed: breed.trim(), 
       age: parseInt(age) || 0,
       avatar: name.charAt(0).toUpperCase(),
+      medicalRecords: [],
     };
     
     // Обновляем состояние через контекст

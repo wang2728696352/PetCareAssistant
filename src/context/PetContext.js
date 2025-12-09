@@ -1,4 +1,5 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { petsData } from '../data/petsData';
 
 // Создаем контекст
@@ -8,13 +9,95 @@ const PetContext = createContext();
 export const PetProvider = ({ children }) => {
   const [pets, setPets] = useState(petsData);
 
+  useEffect(() => {
+    const loadPets = async () => {
+      try {
+        const storedPets = await AsyncStorage.getItem('pets');
+        if (storedPets) {
+          setPets(JSON.parse(storedPets));
+        }
+      } catch (error) {
+        console.warn('Failed to load pets from storage', error);
+      }
+    };
+
+    loadPets();
+  }, []);
+
+  useEffect(() => {
+    const savePets = async () => {
+      try {
+        await AsyncStorage.setItem('pets', JSON.stringify(pets));
+      } catch (error) {
+        console.warn('Failed to save pets to storage', error);
+      }
+    };
+
+    savePets();
+  }, [pets]);
+
   // Функция для удаления питомца по ID
   const deletePet = (id) => {
     setPets(prevPets => prevPets.filter(pet => pet.id !== id));
   };
 
+  // Функция для добавления медицинской записи
+  const addMedicalRecord = (petId, record) => {
+    setPets(prevPets =>
+      prevPets.map(pet =>
+        pet.id === petId
+          ? {
+              ...pet,
+              medicalRecords: [...(pet.medicalRecords || []), record],
+            }
+          : pet
+      )
+    );
+  };
+
+  // Функция для обновления медицинской записи
+  const updateMedicalRecord = (petId, recordId, updatedRecord) => {
+    setPets(prevPets =>
+      prevPets.map(pet =>
+        pet.id === petId
+          ? {
+              ...pet,
+              medicalRecords: (pet.medicalRecords || []).map(record =>
+                record.id === recordId ? updatedRecord : record
+              ),
+            }
+          : pet
+      )
+    );
+  };
+
+  // Функция для удаления медицинской записи
+  const deleteMedicalRecord = (petId, recordId) => {
+    setPets(prevPets =>
+      prevPets.map(pet =>
+        pet.id === petId
+          ? {
+              ...pet,
+              medicalRecords: (pet.medicalRecords || []).filter(
+                record => record.id !== recordId
+              ),
+            }
+          : pet
+      )
+    );
+  };
+
   return (
-    <PetContext.Provider value={{ pets, setPets, deletePet }}>
+    <PetContext.Provider 
+      value={{ 
+        pets, 
+        setPets, 
+        deletePet,
+        addMedicalRecord,
+        updateMedicalRecord,
+        deleteMedicalRecord,
+      }}
+    >
       {children}
     </PetContext.Provider>
   );

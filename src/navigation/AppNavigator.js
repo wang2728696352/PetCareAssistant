@@ -2,6 +2,8 @@ import { createStackNavigator } from '@react-navigation/stack';
 import PetsListScreen from '../screens/PetsListScreen';
 import PetDetailScreen from '../screens/PetDetailScreen';
 import AddPetScreen from '../screens/AddPetScreen';
+import MedicalRecordDetailScreen from '../screens/MedicalRecordDetailScreen';
+import AddMedicalRecordScreen from '../screens/AddMedicalRecordScreen';
 import { IconButton } from 'react-native-paper';
 
 const Stack = createStackNavigator();
@@ -45,6 +47,16 @@ const AppNavigator = () => {
         name="AddPet"
         component={AddPetScreen}
         options={{ title: 'Добавить питомца' }}
+      />
+      <Stack.Screen
+        name="MedicalRecordDetail"
+        component={MedicalRecordDetailScreen}
+        options={{ title: 'Детали медицинской записи' }}
+      />
+      <Stack.Screen
+        name="AddMedicalRecord"
+        component={AddMedicalRecordScreen}
+        options={{ title: 'Добавить медицинскую запись' }}
       />
     </Stack.Navigator>
   );
