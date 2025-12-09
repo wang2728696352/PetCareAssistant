@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { petsData } from '../data/petsData';
+import NotificationService from '../services/NotificationService';
 
 // Создаем контекст
 const PetContext = createContext();
@@ -14,7 +15,13 @@ export const PetProvider = ({ children }) => {
       try {
         const storedPets = await AsyncStorage.getItem('pets');
         if (storedPets) {
-          setPets(JSON.parse(storedPets));
+          const loadedPets = JSON.parse(storedPets);
+          setPets(loadedPets);
+          // 加载数据后调度所有通知
+          await NotificationService.scheduleAllReminders(loadedPets);
+        } else {
+          // 如果没有存储的数据，使用默认数据并调度通知
+          await NotificationService.scheduleAllReminders(petsData);
         }
       } catch (error) {
         console.warn('Failed to load pets from storage', error);
@@ -54,28 +61,49 @@ export const PetProvider = ({ children }) => {
     allMedicalRecords.filter(record => record.petId === petId);
 
   // Функция для удаления питомца по ID
-  const deletePet = (id) => {
+  const deletePet = async (id) => {
+    // 取消该宠物的所有医疗记录通知
+    const pet = pets.find(p => p.id === id);
+    if (pet && pet.medicalRecords) {
+      for (const record of pet.medicalRecords) {
+        await NotificationService.cancelReminder(record.id, id);
+      }
+    }
+    
     setPets(prevPets => prevPets.filter(pet => pet.id !== id));
   };
 
   // Функция для добавления медицинской записи
-  const addMedicalRecord = (petId, record) => {
-    setPets(prevPets =>
-      prevPets.map(pet =>
+  const addMedicalRecord = async (petId, record) => {
+    setPets(prevPets => {
+      const updatedPets = prevPets.map(pet =>
         pet.id === petId
           ? {
               ...pet,
               medicalRecords: [...(pet.medicalRecords || []), record],
             }
           : pet
-      )
-    );
+      );
+      
+      // 异步调度新记录的通知
+      const pet = updatedPets.find(p => p.id === petId);
+      if (pet && record.nextReminder) {
+        NotificationService.scheduleReminder(
+          { ...record, petId },
+          pet.name
+        ).catch(error => {
+          console.error('调度通知失败:', error);
+        });
+      }
+      
+      return updatedPets;
+    });
   };
 
   // Функция для обновления медицинской записи
-  const updateMedicalRecord = (petId, recordId, updatedRecord) => {
-    setPets(prevPets =>
-      prevPets.map(pet =>
+  const updateMedicalRecord = async (petId, recordId, updatedRecord) => {
+    setPets(prevPets => {
+      const updatedPets = prevPets.map(pet =>
         pet.id === petId
           ? {
               ...pet,
@@ -84,12 +112,36 @@ export const PetProvider = ({ children }) => {
               ),
             }
           : pet
-      )
-    );
+      );
+      
+      // 取消旧通知并调度新通知
+      const pet = updatedPets.find(p => p.id === petId);
+      if (pet) {
+        // 取消旧通知
+        NotificationService.cancelReminder(recordId, petId).catch(error => {
+          console.error('取消通知失败:', error);
+        });
+        
+        // 如果有新的提醒日期，调度新通知
+        if (updatedRecord.nextReminder) {
+          NotificationService.scheduleReminder(
+            { ...updatedRecord, petId },
+            pet.name
+          ).catch(error => {
+            console.error('调度通知失败:', error);
+          });
+        }
+      }
+      
+      return updatedPets;
+    });
   };
 
   // Функция для удаления медицинской записи
-  const deleteMedicalRecord = (petId, recordId) => {
+  const deleteMedicalRecord = async (petId, recordId) => {
+    // 取消相关通知
+    await NotificationService.cancelReminder(recordId, petId);
+    
     setPets(prevPets =>
       prevPets.map(pet =>
         pet.id === petId
