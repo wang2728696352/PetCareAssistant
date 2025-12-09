@@ -15,19 +15,21 @@ import { Calendar } from 'react-native-calendars';
 import { usePets } from '../context/PetContext';
 
 const AddMedicalRecordScreen = ({ route, navigation }) => {
-  const { petId } = route.params;
+  const { petId, prefillDate, recordToEdit } = route.params || {};
   const theme = useTheme();
-  const { pets, addMedicalRecord } = usePets();
+  const { pets, addMedicalRecord, updateMedicalRecord } = usePets();
   
-  const [date, setDate] = useState('');
-  const [type, setType] = useState('');
-  const [description, setDescription] = useState('');
-  const [vet, setVet] = useState('');
-  const [nextReminder, setNextReminder] = useState('');
+  const [date, setDate] = useState(recordToEdit?.date || prefillDate || '');
+  const [type, setType] = useState(recordToEdit?.type || '');
+  const [description, setDescription] = useState(recordToEdit?.description || '');
+  const [vet, setVet] = useState(recordToEdit?.vet || '');
+  const [nextReminder, setNextReminder] = useState(recordToEdit?.nextReminder || '');
   const [errors, setErrors] = useState({});
   const [typeModalVisible, setTypeModalVisible] = useState(false);
   const [dateModalVisible, setDateModalVisible] = useState(false);
   const [nextReminderModalVisible, setNextReminderModalVisible] = useState(false);
+
+  const isEdit = Boolean(recordToEdit);
 
   const typeOptions = ['Вакцина', 'Дегельминтизация', 'Осмотр', 'Операция', 'Другое'];
 
@@ -98,21 +100,27 @@ const AddMedicalRecordScreen = ({ route, navigation }) => {
       return;
     }
 
-    const pet = pets.find(p => p.id === petId);
-    if (!pet) {
+    const targetPetId = petId || recordToEdit?.petId;
+    const pet = pets.find(p => p.id === targetPetId);
+    if (!pet || !targetPetId) {
       return;
     }
 
-    const newRecord = {
-      id: `${petId}-${Date.now()}`,
+    const normalizedRecord = {
+      id: recordToEdit?.id || `${targetPetId}-${Date.now()}`,
       date: date.trim(),
       type: type.trim(),
       description: description.trim(),
       vet: vet.trim() || undefined,
       nextReminder: nextReminder.trim() || undefined,
+      petId: targetPetId,
     };
 
-    addMedicalRecord(petId, newRecord);
+    if (isEdit) {
+      updateMedicalRecord(targetPetId, recordToEdit.id, normalizedRecord);
+    } else {
+      addMedicalRecord(targetPetId, normalizedRecord);
+    }
     navigation.goBack();
   };
 
@@ -125,7 +133,7 @@ const AddMedicalRecordScreen = ({ route, navigation }) => {
         contentContainerStyle={styles.contentContainer}
       >
         <Title style={[styles.title, { color: theme.colors.onBackground }]}>
-          Добавить медицинскую запись
+          {isEdit ? 'Редактировать запись' : 'Добавить медицинскую запись'}
         </Title>
         
         <Card style={styles.card}>

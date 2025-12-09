@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { petsData } from '../data/petsData';
 
@@ -35,6 +35,23 @@ export const PetProvider = ({ children }) => {
 
     savePets();
   }, [pets]);
+
+  // Собираем все медицинские записи в плоский список для календаря/фильтров
+  const allMedicalRecords = useMemo(
+    () =>
+      pets.flatMap(pet =>
+        (pet.medicalRecords || []).map(record => ({
+          ...record,
+          petId: pet.id,
+          petName: pet.name,
+        }))
+      ),
+    [pets]
+  );
+
+  // Удобный фильтр записей по питомцу
+  const getMedicalRecordsByPet = (petId) =>
+    allMedicalRecords.filter(record => record.petId === petId);
 
   // Функция для удаления питомца по ID
   const deletePet = (id) => {
@@ -92,6 +109,8 @@ export const PetProvider = ({ children }) => {
       value={{ 
         pets, 
         setPets, 
+        allMedicalRecords,
+        getMedicalRecordsByPet,
         deletePet,
         addMedicalRecord,
         updateMedicalRecord,
