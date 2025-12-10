@@ -6,6 +6,8 @@ import AddPetScreen from '../screens/AddPetScreen';
 import MedicalRecordDetailScreen from '../screens/MedicalRecordDetailScreen';
 import AddMedicalRecordScreen from '../screens/AddMedicalRecordScreen';
 import CalendarScreen from '../screens/CalendarScreen';
+import PetKnowledgeScreen from '../screens/PetKnowledgeScreen';
+import KnowledgeDetailScreen from '../screens/KnowledgeDetailScreen';
 import { IconButton } from 'react-native-paper';
 
 const Stack = createStackNavigator();
@@ -47,6 +49,16 @@ const AppNavigator = () => {
             </View>
           ),
         })}
+      />
+      <Stack.Screen
+        name="PetKnowledge"
+        component={PetKnowledgeScreen}
+        options={{ title: '宠物知识库' }}
+      />
+      <Stack.Screen
+        name="KnowledgeDetail"
+        component={KnowledgeDetailScreen}
+        options={{ title: '知识详情' }}
       />
       <Stack.Screen
         name="PetDetail"

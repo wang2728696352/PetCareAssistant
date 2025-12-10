@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { FlatList, StyleSheet, Alert } from 'react-native'; // Добавляем Alert
 import { List, Avatar, Card, Title, useTheme, IconButton } from 'react-native-paper'; // Добавляем IconButton
 import { usePets } from '../context/PetContext'; // Импортируем хук
@@ -6,6 +6,20 @@ import { usePets } from '../context/PetContext'; // Импортируем ху�
 const PetsListScreen = ({ navigation }) => {
   const theme = useTheme();
   const { pets, deletePet } = usePets(); // Добавляем deletePet из контекста
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <IconButton
+          icon="book-open-variant"
+          size={24}
+          onPress={() => navigation.navigate('PetKnowledge')}
+          color="#FFFFFF"
+          style={{ marginRight: 12 }}
+        />
+      ),
+    });
+  }, [navigation]);
 
   // Функция для подтверждения удаления
   const confirmDelete = (petId, petName) => {
